@@ -1,0 +1,4 @@
+﻿.git
+.gitignore
+src/vendor
+src/node_modules
