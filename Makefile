@@ -1,4 +1,4 @@
-.PHONY: up down build logs shell create-laravel artisan migrate fresh composer npm test
+.PHONY: up down build logs shell create-laravel artisan migrate fresh test composer npm
 
 up:
 	docker compose up -d
@@ -27,11 +27,11 @@ migrate:
 fresh:
 	docker compose exec app php artisan migrate:fresh --seed
 
-composer:
-	docker compose exec app composer $(filter-out $@,$(MAKECMDGOALS))
-
 test:
 	docker compose exec app php artisan test
+
+composer:
+	docker compose exec app composer $(filter-out $@,$(MAKECMDGOALS))
 
 npm:
 	docker compose exec node npm $(filter-out $@,$(MAKECMDGOALS))
