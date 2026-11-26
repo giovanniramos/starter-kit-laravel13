@@ -1,4 +1,4 @@
-﻿FROM dunglas/frankenphp:1-php8.4
+﻿FROM dunglas/frankenphp:1-php8.5
 
 # Instala utilitários e extensões PHP (MySQL, PostgreSQL, Redis, Zip, GD, Intl, BCMath)
 RUN install-php-extensions \
@@ -9,7 +9,6 @@ RUN install-php-extensions \
     gd \
     intl \
     bcmath \
-    opcache \
     pcntl
 
 # Instala o Composer oficialmente
