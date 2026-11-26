@@ -7,6 +7,23 @@ use Illuminate\Database\Eloquent\Model;
 
 class Empresa extends Model
 {
-    /** @use HasFactory<\Database\Factories\EmpresaFactory> */
     use HasFactory;
+
+    protected $fillable = [
+    'razao_social',
+        'nome_fantasia',
+        'cnpj',
+        'email',
+        'telefone',
+        'cidade',
+        'uf',
+        'ativo',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'ativo' => 'boolean',
+        ];
+    }
 }

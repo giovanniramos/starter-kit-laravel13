@@ -18,7 +18,14 @@ class EmpresaFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'razao_social'  => fake()->company() . ' LTDA',
+            'nome_fantasia' => fake()->company(),
+            'cnpj'          => fake()->unique()->numerify('##.###.###/0001-##'),
+            'email'         => fake()->companyEmail(),
+            'telefone'      => fake()->numerify('(65) 9####-####'),
+            'cidade'        => fake()->city(),
+            'uf'            => fake()->stateAbbr(),
+            'ativo'         => fake()->boolean(85),
         ];
     }
 }
