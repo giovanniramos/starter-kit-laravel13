@@ -7,6 +7,8 @@
 /src/node_modules/
 /src/.env
 /src/.env.backup
+/src/.php-cs-fixer.cache
+/src/.php-cs-fixer.php
 /src/.phpunit.result.cache
 /src/public/build/
 /src/public/hot
