@@ -1,172 +1,205 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Empresas — {{ config('app.name', 'Projeto Integrador') }}</title>
+@extends('layouts.app')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+@section('title', 'Empresas — ' . config('app.name', 'Projeto Integrador'))
 
-    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/empresas.js'])
+@push('scripts')
+    @vite(['resources/js/empresas.js'])
+@endpush
 
-    <style>
-        body { font-family: 'Roboto', sans-serif; }
-        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-    </style>
-</head>
-<body class="bg-[#F7F9FC] text-[#191C20] min-h-screen antialiased">
+@section('topbar_actions')
+    <button onclick="abrirModalCriar()"
+            class="inline-flex items-center gap-2 rn-btn-primary px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold cursor-pointer">
+        <span class="material-symbols-outlined text-[19px]">add_circle</span>
+        <span class="hidden sm:inline">Nova Empresa</span>
+    </button>
+@endsection
 
-    <header class="sticky top-0 z-30 bg-[#F7F9FC]/90 backdrop-blur-md border-b border-[#DFE2EB]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-[#D3E3FD] text-[#041E49] flex items-center justify-center">
-                    <span class="material-symbols-outlined">apartment</span>
-                </div>
-                <div>
-                    <h1 class="text-lg font-medium tracking-tight text-[#191C20]">{{ config('app.name') }}</h1>
-                    <p class="text-xs text-[#43474E]">Gestão de Empresas via API REST</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-3">
-                <a href="/api/empresas" target="_blank"
-                   class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium text-[#0B57D0] hover:bg-[#0B57D0]/10 transition">
-                    <span class="material-symbols-outlined text-[18px]">api</span>
-                    Ver JSON da API
-                </a>
-                <button onclick="abrirModalCriar()"
-                        class="inline-flex items-center gap-2 bg-[#0B57D0] hover:bg-[#0842A0] text-white px-5 py-2.5 rounded-full text-sm font-medium shadow-sm hover:shadow transition cursor-pointer">
-                    <span class="material-symbols-outlined text-[20px]">add</span>
-                    Nova Empresa
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+@section('content')
+    <!-- React Native Hero Summary Banner (Cold Gradient Card) -->
+    <section class="rn-hero-banner p-6 sm:p-7 text-white mb-6 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-                <h2 class="text-2xl font-normal text-[#191C20]">Empresas Cadastradas</h2>
-                <p class="text-sm text-[#43474E] mt-0.5">Consultando em tempo real o endpoint <code class="bg-[#E1E2E8] px-1.5 py-0.5 rounded text-xs">/api/empresas</code></p>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/15 backdrop-blur-md mb-3">
+                    <span class="material-symbols-outlined text-[15px]">bolt</span>
+                    Sincronizado com <code class="font-mono-code">/api/empresas</code>
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Diretório Corporativo</h2>
+                <p class="text-xs sm:text-sm text-white/80 mt-1 max-w-lg">
+                    Gerencie empresas com experiência fluida inspirada em apps nativos. Alterne os temas frios no topo a qualquer momento.
+                </p>
             </div>
 
-            <div class="relative w-full md:w-96">
-                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#43474E]">search</span>
-                <input type="text" id="campoBusca" placeholder="Buscar por razão social, CNPJ ou cidade..."
-                       class="w-full pl-12 pr-4 py-3 bg-[#E9EEF6] focus:bg-white text-sm text-[#191C20] placeholder-[#43474E] rounded-full border border-transparent focus:border-[#0B57D0] focus:outline-none transition">
-            </div>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-[#DFE2EB] shadow-xs overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-[#DFE2EB] bg-[#F0F4F9] text-xs font-medium uppercase tracking-wider text-[#43474E]">
-                            <th class="py-4 px-6">Empresa</th>
-                            <th class="py-4 px-6">CNPJ</th>
-                            <th class="py-4 px-6">Contato</th>
-                            <th class="py-4 px-6">Localização</th>
-                            <th class="py-4 px-6">Status</th>
-                            <th class="py-4 px-6 text-right">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabelaEmpresas" class="divide-y divide-[#DFE2EB] text-sm">
-                        <tr>
-                            <td colspan="6" class="py-12 text-center text-[#43474E]">Carregando empresas da API...</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Live KPI Pills -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 min-w-[260px]">
+                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3 text-center border border-white/15">
+                    <span class="block text-[11px] uppercase tracking-wider text-white/75">Total</span>
+                    <strong id="kpiTotal" class="text-xl sm:text-2xl font-bold">—</strong>
+                </div>
+                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3 text-center border border-white/15">
+                    <span class="block text-[11px] uppercase tracking-wider text-emerald-200">Ativas</span>
+                    <strong id="kpiAtivas" class="text-xl sm:text-2xl font-bold text-emerald-100">—</strong>
+                </div>
+                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3 text-center border border-white/15">
+                    <span class="block text-[11px] uppercase tracking-wider text-white/75">Inativas</span>
+                    <strong id="kpiInativas" class="text-xl sm:text-2xl font-bold text-white/90">—</strong>
+                </div>
             </div>
         </div>
-    </main>
 
-    <div id="modalEmpresa" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-        <div class="bg-[#F7F9FC] w-full max-w-lg rounded-[28px] shadow-xl border border-[#DFE2EB] overflow-hidden">
-            <div class="px-6 pt-6 pb-4 flex items-center justify-between border-b border-[#DFE2EB]">
+        <!-- Decorative blurred circles -->
+        <div class=" -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-2xl pointer-events-none absolute"></div>
+        <div class=" -left-10 -bottom-12 w-40 h-40 rounded-full bg-sky-300/15 blur-2xl pointer-events-none absolute"></div>
+    </section>
+
+    <!-- Search & Filter Bar (React Native SearchHeader) -->
+    <section class="rn-card p-3.5 sm:p-4 mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="relative flex-1">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]">search</span>
+            <input type="text"
+                   id="campoBusca"
+                   placeholder="Buscar por razão social, nome fantasia, CNPJ ou cidade..."
+                   class="rn-input w-full pl-11 pr-4 py-3 text-sm">
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" role="tablist" aria-label="Filtro de status">
+            <button type="button"
+                    data-filter-status="all"
+                    aria-pressed="true"
+                    class="rn-theme-chip px-3.5 py-2 text-xs font-medium cursor-pointer whitespace-nowrap">
+                Todas
+            </button>
+            <button type="button"
+                    data-filter-status="active"
+                    aria-pressed="false"
+                    class="rn-theme-chip px-3.5 py-2 text-xs font-medium cursor-pointer whitespace-nowrap">
+                Ativas
+            </button>
+            <button type="button"
+                    data-filter-status="inactive"
+                    aria-pressed="false"
+                    class="rn-theme-chip px-3.5 py-2 text-xs font-medium cursor-pointer whitespace-nowrap">
+                Inativas
+            </button>
+        </div>
+    </section>
+
+    <!-- React Native FlatList Style Card Grid -->
+    <section aria-live="polite">
+        <div id="listaEmpresas" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Skeleton Loading Cards -->
+            @for ($i = 0; $i < 4; $i++)
+                <div class="rn-card p-5 animate-pulse">
+                    <div class="flex items-center gap-3.5 mb-4">
+                        <div class="w-12 h-12 rounded-2xl bg-[var(--bg-input)]"></div>
+                        <div class="flex-1 space-y-2">
+                            <div class="h-4 bg-[var(--bg-input)] rounded w-3/4"></div>
+                            <div class="h-3 bg-[var(--bg-input)] rounded w-1/2"></div>
+                        </div>
+                    </div>
+                    <div class="h-3 bg-[var(--bg-input)] rounded w-full mb-2"></div>
+                    <div class="h-3 bg-[var(--bg-input)] rounded w-2/3"></div>
+                </div>
+            @endfor
+        </div>
+    </section>
+@endsection
+
+@push('modals')
+    <!-- React Native Bottom-Sheet / Modal Dialog -->
+    <div id="modalEmpresa"
+         class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
+        <div class="rn-card w-full max-w-lg rounded-t-[30px] sm:rounded-[28px] overflow-hidden border border-[var(--border-subtle)] shadow-2xl">
+            <!-- Native Sheet Grabber Handle (Mobile) -->
+            <div class="pt-3 pb-1 flex justify-center sm:hidden">
+                <span class="w-10 h-1.5 rounded-full bg-[var(--border-strong)]"></span>
+            </div>
+
+            <div class="px-6 pt-4 sm:pt-6 pb-4 flex items-center justify-between border-b border-[var(--border-subtle)]">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-[#D3E3FD] text-[#041E49] flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-2xl rn-btn-soft flex items-center justify-center">
                         <span class="material-symbols-outlined" id="modalIcone">domain_add</span>
                     </div>
-                    <h3 id="modalTitulo" class="text-xl font-normal text-[#191C20]">Nova Empresa</h3>
+                    <div>
+                        <h3 id="modalTitulo" class="text-lg font-bold text-[var(--text-primary)]">Nova Empresa</h3>
+                        <p class="text-xs text-[var(--text-secondary)]">Preencha os dados cadastrais</p>
+                    </div>
                 </div>
-                <button onclick="fecharModal()" class="p-2 rounded-full hover:bg-black/5 text-[#43474E] cursor-pointer">
-                    <span class="material-symbols-outlined">close</span>
+                <button onclick="fecharModal()"
+                        class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[var(--bg-input)] text-[var(--text-secondary)] cursor-pointer">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
                 </button>
             </div>
 
-            <form id="formEmpresa" class="p-6 space-y-4">
+            <form id="formEmpresa" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
                 <input type="hidden" id="empresaId">
-                <div id="errosValidacao" class="hidden p-3.5 rounded-2xl bg-[#FFDAD6] text-[#410002] text-xs space-y-1"></div>
+                <div id="errosValidacao"
+                     class="hidden p-3.5 rounded-2xl bg-[var(--danger-bg)] text-[var(--danger-text)] text-xs space-y-1 font-medium"></div>
 
                 <div>
-                    <label class="block text-xs font-medium text-[#43474E] mb-1">Razão Social *</label>
-                    <input type="text" id="razao_social" required
-                           class="w-full px-4 py-2.5 bg-white rounded-xl border border-[#73777F] focus:border-[#0B57D0] focus:ring-1 focus:ring-[#0B57D0] focus:outline-none text-sm">
+                    <label for="razao_social" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Razão Social *</label>
+                    <input type="text" id="razao_social" required placeholder="Ex: TechFrost Soluções S.A."
+                           class="rn-input w-full px-4 py-2.5 text-sm">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-medium text-[#43474E] mb-1">Nome Fantasia</label>
-                        <input type="text" id="nome_fantasia"
-                               class="w-full px-4 py-2.5 bg-white rounded-xl border border-[#73777F] focus:border-[#0B57D0] focus:ring-1 focus:ring-[#0B57D0] focus:outline-none text-sm">
+                        <label for="nome_fantasia" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Nome Fantasia</label>
+                        <input type="text" id="nome_fantasia" placeholder="Ex: TechFrost"
+                               class="rn-input w-full px-4 py-2.5 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-[#43474E] mb-1">CNPJ *</label>
+                        <label for="cnpj" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">CNPJ *</label>
                         <input type="text" id="cnpj" placeholder="00.000.000/0001-00" required
-                               class="w-full px-4 py-2.5 bg-white rounded-xl border border-[#73777F] focus:border-[#0B57D0] focus:ring-1 focus:ring-[#0B57D0] focus:outline-none text-sm">
+                               class="rn-input font-mono-code w-full px-4 py-2.5 text-sm">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-medium text-[#43474E] mb-1">E-mail</label>
-                        <input type="email" id="email"
-                               class="w-full px-4 py-2.5 bg-white rounded-xl border border-[#73777F] focus:border-[#0B57D0] focus:ring-1 focus:ring-[#0B57D0] focus:outline-none text-sm">
+                        <label for="email" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">E-mail</label>
+                        <input type="email" id="email" placeholder="contato@empresa.com.br"
+                               class="rn-input w-full px-4 py-2.5 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-[#43474E] mb-1">Telefone</label>
+                        <label for="telefone" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Telefone</label>
                         <input type="text" id="telefone" placeholder="(65) 99999-9999"
-                               class="w-full px-4 py-2.5 bg-white rounded-xl border border-[#73777F] focus:border-[#0B57D0] focus:ring-1 focus:ring-[#0B57D0] focus:outline-none text-sm">
+                               class="rn-input w-full px-4 py-2.5 text-sm">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-4">
                     <div class="col-span-2">
-                        <label class="block text-xs font-medium text-[#43474E] mb-1">Cidade</label>
-                        <input type="text" id="cidade"
-                               class="w-full px-4 py-2.5 bg-white rounded-xl border border-[#73777F] focus:border-[#0B57D0] focus:ring-1 focus:ring-[#0B57D0] focus:outline-none text-sm">
+                        <label for="cidade" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Cidade</label>
+                        <input type="text" id="cidade" placeholder="Cuiabá"
+                               class="rn-input w-full px-4 py-2.5 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-[#43474E] mb-1">UF</label>
+                        <label for="uf" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">UF</label>
                         <input type="text" id="uf" maxlength="2" placeholder="MT"
-                               class="w-full px-4 py-2.5 bg-white rounded-xl border border-[#73777F] focus:border-[#0B57D0] focus:ring-1 focus:ring-[#0B57D0] focus:outline-none text-sm uppercase">
+                               class="rn-input w-full px-4 py-2.5 text-sm uppercase">
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 pt-1">
-                    <input type="checkbox" id="ativo" checked class="w-4 h-4 accent-[#0B57D0] rounded cursor-pointer">
-                    <label for="ativo" class="text-sm text-[#191C20] cursor-pointer">Empresa ativa no sistema</label>
-                </div>
+                <label for="ativo" class="flex items-center justify-between p-3.5 rounded-2xl bg-[var(--bg-input)] cursor-pointer">
+                    <div>
+                        <span class="block text-sm font-semibold text-[var(--text-primary)]">Empresa Ativa</span>
+                        <span class="block text-xs text-[var(--text-secondary)]">Habilita operações na API</span>
+                    </div>
+                    <input type="checkbox" id="ativo" checked class="w-5 h-5 accent-[var(--accent-primary)] rounded cursor-pointer">
+                </label>
 
-                <div class="pt-4 flex justify-end gap-2 border-t border-[#DFE2EB]">
+                <div class="pt-4 flex justify-end gap-2.5 border-t border-[var(--border-subtle)]">
                     <button type="button" onclick="fecharModal()"
-                            class="px-5 py-2.5 rounded-full text-sm font-medium text-[#0B57D0] hover:bg-[#0B57D0]/10 transition cursor-pointer">
+                            class="px-5 py-2.5 rounded-2xl text-sm font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-input)] transition cursor-pointer">
                         Cancelar
                     </button>
                     <button type="submit"
-                            class="px-6 py-2.5 rounded-full text-sm font-medium bg-[#0B57D0] hover:bg-[#0842A0] text-white shadow-xs transition cursor-pointer">
-                        Salvar
+                            class="rn-btn-primary px-6 py-2.5 text-sm font-semibold cursor-pointer">
+                        Salvar Empresa
                     </button>
                 </div>
             </form>
         </div>
     </div>
-
-    <div id="snackbar" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2E3135] text-[#F0F1F5] px-5 py-3.5 rounded-xl shadow-lg text-sm items-center gap-3">
-        <span id="snackbarTexto"></span>
-    </div>
-</body>
-</html>
+@endpush

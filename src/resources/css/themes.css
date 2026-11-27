@@ -1,0 +1,229 @@
+/* ==========================================================================
+   Theme Architecture — Cold Palettes (React Native / Super-App Design System)
+   ========================================================================== */
+
+:root,
+[data-theme="nordic-frost"] {
+    --theme-name: "Nordic Frost";
+    --bg-app: #EEF2F9;
+    --bg-shell: #F8FAFC;
+    --bg-card: #FFFFFF;
+    --bg-card-hover: #F1F5F9;
+    --bg-elevated: rgba(255, 255, 255, 0.86);
+    --bg-input: #EEF2F7;
+    --bg-badge-neutral: #E2E8F0;
+
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+    --text-on-accent: #FFFFFF;
+
+    --accent-primary: #0284C7;
+    --accent-secondary: #38BDF8;
+    --accent-gradient: linear-gradient(135deg, #0284C7 0%, #2563EB 55%, #0EA5E9 100%);
+    --accent-soft: rgba(2, 132, 199, 0.12);
+    --accent-border: rgba(2, 132, 199, 0.35);
+
+    --border-subtle: #E2E8F0;
+    --border-strong: #CBD5E1;
+
+    --status-active-bg: #DCFCE7;
+    --status-active-text: #15803D;
+    --status-inactive-bg: #E2E8F0;
+    --status-inactive-text: #475569;
+    --danger-bg: #FEE2E2;
+    --danger-text: #B91C1C;
+
+    --shadow-card: 0 8px 24px -6px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --shadow-floating: 0 20px 38px -10px rgba(2, 132, 199, 0.22), 0 8px 16px -6px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="midnight-cyber"] {
+    --theme-name: "Midnight Cyber";
+    --bg-app: #060B16;
+    --bg-shell: #0B1325;
+    --bg-card: #111C33;
+    --bg-card-hover: #172644;
+    --bg-elevated: rgba(17, 28, 51, 0.85);
+    --bg-input: #0D172A;
+    --bg-badge-neutral: #1E293B;
+
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --text-on-accent: #04101E;
+
+    --accent-primary: #38BDF8;
+    --accent-secondary: #818CF8;
+    --accent-gradient: linear-gradient(135deg, #0284C7 0%, #4F46E5 50%, #06B6D4 100%);
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --accent-border: rgba(56, 189, 248, 0.4);
+
+    --border-subtle: #1E293B;
+    --border-strong: #334155;
+
+    --status-active-bg: rgba(16, 185, 129, 0.16);
+    --status-active-text: #34D399;
+    --status-inactive-bg: rgba(148, 163, 184, 0.14);
+    --status-inactive-text: #94A3B8;
+    --danger-bg: rgba(239, 68, 68, 0.16);
+    --danger-text: #F87171;
+
+    --shadow-card: 0 10px 28px -6px rgba(0, 0, 0, 0.45);
+    --shadow-floating: 0 22px 44px -10px rgba(6, 182, 212, 0.25), 0 10px 20px -6px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="arctic-mint"] {
+    --theme-name: "Arctic Mint";
+    --bg-app: #EBF5F5;
+    --bg-shell: #F4FAFA;
+    --bg-card: #FFFFFF;
+    --bg-card-hover: #E6F4F1;
+    --bg-elevated: rgba(255, 255, 255, 0.88);
+    --bg-input: #E6F2F2;
+    --bg-badge-neutral: #D5EAE8;
+
+    --text-primary: #082F2C;
+    --text-secondary: #3B605E;
+    --text-muted: #6E9491;
+    --text-on-accent: #FFFFFF;
+
+    --accent-primary: #0D9488;
+    --accent-secondary: #06B6D4;
+    --accent-gradient: linear-gradient(135deg, #0F766E 0%, #0284C7 55%, #14B8A6 100%);
+    --accent-soft: rgba(13, 148, 136, 0.12);
+    --accent-border: rgba(13, 148, 136, 0.35);
+
+    --border-subtle: #D1E7E5;
+    --border-strong: #B4D6D3;
+
+    --status-active-bg: #CCFBF1;
+    --status-active-text: #0F766E;
+    --status-inactive-bg: #E2ECEB;
+    --status-inactive-text: #4B6B69;
+    --danger-bg: #FFE4E6;
+    --danger-text: #BE123C;
+
+    --shadow-card: 0 8px 24px -6px rgba(8, 47, 44, 0.06);
+    --shadow-floating: 0 20px 38px -10px rgba(13, 148, 136, 0.24);
+}
+
+/* ==========================================================================
+   React Native / Super-App UI Utilities
+   ========================================================================== */
+
+body.rn-app-body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.rn-shell {
+    background-color: var(--bg-shell);
+    border-color: var(--border-subtle);
+}
+
+.rn-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    border-radius: 22px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.2s ease;
+}
+
+.rn-card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-floating);
+}
+
+.rn-card-interactive:active {
+    transform: scale(0.992);
+}
+
+.rn-hero-banner {
+    background: var(--accent-gradient);
+    border-radius: 26px;
+    box-shadow: var(--shadow-floating);
+}
+
+.rn-glass-bar {
+    background-color: var(--bg-elevated);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-color: var(--border-subtle);
+}
+
+.rn-input {
+    background-color: var(--bg-input);
+    color: var(--text-primary);
+    border: 1.5px solid transparent;
+    border-radius: 16px;
+    transition: all 0.2s ease;
+}
+
+.rn-input::placeholder {
+    color: var(--text-muted);
+}
+
+.rn-input:focus {
+    background-color: var(--bg-card);
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+    outline: none;
+}
+
+.rn-btn-primary {
+    background: var(--accent-gradient);
+    color: #FFFFFF;
+    border-radius: 16px;
+    box-shadow: 0 8px 18px -6px var(--accent-primary);
+    transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.2s ease;
+}
+
+.rn-btn-primary:hover {
+    opacity: 0.95;
+    transform: translateY(-1px);
+}
+
+.rn-btn-primary:active {
+    transform: scale(0.97);
+}
+
+.rn-btn-soft {
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+    border-radius: 14px;
+    transition: all 0.15s ease;
+}
+
+.rn-btn-soft:hover {
+    border-color: var(--accent-border);
+    filter: brightness(1.05);
+}
+
+.rn-pill-active {
+    background-color: var(--status-active-bg);
+    color: var(--status-active-text);
+}
+
+.rn-pill-inactive {
+    background-color: var(--status-inactive-bg);
+    color: var(--status-inactive-text);
+}
+
+.rn-theme-chip {
+    background-color: var(--bg-input);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9999px;
+    transition: all 0.18s ease;
+}
+
+.rn-theme-chip[aria-pressed="true"] {
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    font-weight: 600;
+}

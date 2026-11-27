@@ -1,20 +1,68 @@
-﻿const API_URL = '/api/empresas';
+const API_URL = '/api/empresas';
 let empresasCache = [];
+let filtroStatusAtual = 'all';
 let timerBusca = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     carregarEmpresas();
 
-    document.getElementById('campoBusca').addEventListener('input', (e) => {
-        clearTimeout(timerBusca);
-        timerBusca = setTimeout(() => carregarEmpresas(e.target.value), 300);
+    const campoBusca = document.getElementById('campoBusca');
+    if (campoBusca) {
+        campoBusca.addEventListener('input', (e) => {
+            clearTimeout(timerBusca);
+            timerBusca = setTimeout(() => carregarEmpresas(e.target.value), 280);
+        });
+    }
+
+    document.querySelectorAll('[data-filter-status]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            filtroStatusAtual = btn.getAttribute('data-filter-status') || 'all';
+            document.querySelectorAll('[data-filter-status]').forEach((b) => {
+                b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            renderizarLista();
+        });
     });
 
-    document.getElementById('formEmpresa').addEventListener('submit', salvarEmpresa);
+    const form = document.getElementById('formEmpresa');
+    if (form) {
+        form.addEventListener('submit', salvarEmpresa);
+    }
 });
 
+function obterIniciais(nome = '') {
+    const partes = nome.trim().split(/\s+/).filter(Boolean);
+    if (partes.length === 0) return 'EM';
+    if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+    return (partes[0][0] + partes[1][0]).toUpperCase();
+}
+
+function escaparHtml(valor) {
+    if (valor === null || valor === undefined) return '';
+    return String(valor)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function atualizarKPIs(lista) {
+    const total = lista.length;
+    const ativas = lista.filter((e) => Boolean(e.ativo)).length;
+    const inativas = total - ativas;
+
+    const elTotal = document.getElementById('kpiTotal');
+    const elAtivas = document.getElementById('kpiAtivas');
+    const elInativas = document.getElementById('kpiInativas');
+
+    if (elTotal) elTotal.textContent = total;
+    if (elAtivas) elAtivas.textContent = ativas;
+    if (elInativas) elInativas.textContent = inativas;
+}
+
 async function carregarEmpresas(search = '') {
-    const tbody = document.getElementById('tabelaEmpresas');
+    const container = document.getElementById('listaEmpresas');
     const url = search ? `${API_URL}?search=${encodeURIComponent(search)}` : API_URL;
 
     try {
@@ -22,52 +70,112 @@ async function carregarEmpresas(search = '') {
         const json = await response.json();
         empresasCache = json.data || [];
 
-        if (empresasCache.length === 0) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="6" class="py-12 text-center text-[#43474E]">
-                        <span class="material-symbols-outlined text-4xl block mb-2 text-[#73777F]">search_off</span>
-                        Nenhuma empresa encontrada.
-                    </td>
-                </tr>`;
-            return;
-        }
-
-        tbody.innerHTML = empresasCache.map(emp => `
-            <tr class="hover:bg-[#F7F9FC] transition">
-                <td class="py-4 px-6">
-                    <div class="font-medium text-[#191C20]">${emp.razao_social}</div>
-                    <div class="text-xs text-[#43474E]">${emp.nome_fantasia || '—'}</div>
-                </td>
-                <td class="py-4 px-6 font-mono text-xs text-[#43474E]">${emp.cnpj}</td>
-                <td class="py-4 px-6">
-                    <div class="text-[#191C20]">${emp.email || '—'}</div>
-                    <div class="text-xs text-[#43474E]">${emp.telefone || ''}</div>
-                </td>
-                <td class="py-4 px-6 text-[#43474E]">
-                    ${emp.cidade ? `${emp.cidade}${emp.uf ? '/' + emp.uf : ''}` : '—'}
-                </td>
-                <td class="py-4 px-6">
-                    ${emp.ativo
-                        ? '<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#C4EED0] text-[#072711]">Ativa</span>'
-                        : '<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#E1E2E8] text-[#43474E]">Inativa</span>'
-                    }
-                </td>
-                <td class="py-4 px-6 text-right space-x-1">
-                    <button onclick="abrirModalEditar(${emp.id})" title="Editar"
-                            class="p-2 rounded-full text-[#43474E] hover:bg-[#0B57D0]/10 hover:text-[#0B57D0] transition cursor-pointer">
-                        <span class="material-symbols-outlined text-[20px]">edit</span>
-                    </button>
-                    <button onclick="excluirEmpresa(${emp.id})" title="Excluir"
-                            class="p-2 rounded-full text-[#43474E] hover:bg-[#BA1A1A]/10 hover:text-[#BA1A1A] transition cursor-pointer">
-                        <span class="material-symbols-outlined text-[20px]">delete</span>
-                    </button>
-                </td>
-            </tr>
-        `).join('');
+        atualizarKPIs(empresasCache);
+        renderizarLista();
     } catch {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-[#BA1A1A]">Erro ao consultar a API.</td></tr>';
+        if (container) {
+            container.innerHTML = `
+                <div class="rn-card col-span-full p-10 text-center">
+                    <span class="material-symbols-outlined text-4xl text-[var(--danger-text)] mb-2">cloud_off</span>
+                    <p class="text-sm font-semibold text-[var(--danger-text)]">Não foi possível consultar a API REST.</p>
+                </div>`;
+        }
     }
+}
+
+function renderizarLista() {
+    const container = document.getElementById('listaEmpresas');
+    if (!container) return;
+
+    const filtradas = empresasCache.filter((emp) => {
+        if (filtroStatusAtual === 'active') return Boolean(emp.ativo);
+        if (filtroStatusAtual === 'inactive') return !emp.ativo;
+        return true;
+    });
+
+    if (filtradas.length === 0) {
+        container.innerHTML = `
+            <div class="rn-card col-span-full p-12 text-center">
+                <div class="w-14 h-14 rounded-2xl rn-btn-soft mx-auto flex items-center justify-center mb-3">
+                    <span class="material-symbols-outlined text-3xl">domain_disabled</span>
+                </div>
+                <h3 class="text-base font-bold text-[var(--text-primary)]">Nenhuma empresa encontrada</h3>
+                <p class="text-xs text-[var(--text-secondary)] mt-1">Tente ajustar o termo de busca ou cadastre uma nova empresa.</p>
+            </div>`;
+        return;
+    }
+
+    container.innerHTML = filtradas.map((emp) => {
+        const iniciais = obterIniciais(emp.nome_fantasia || emp.razao_social);
+        const localizacao = emp.cidade ? `${escaparHtml(emp.cidade)}${emp.uf ? '/' + escaparHtml(emp.uf) : ''}` : 'Local não informado';
+
+        return `
+            <article class="rn-card rn-card-interactive p-5 flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-12 h-12 rounded-2xl shrink-0 flex items-center justify-center font-bold text-sm text-white shadow-sm"
+                             style="background: var(--accent-gradient);">
+                            ${escaparHtml(iniciais)}
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="text-base font-bold text-[var(--text-primary)] truncate" title="${escaparHtml(emp.razao_social)}">
+                                ${escaparHtml(emp.razao_social)}
+                            </h3>
+                            <p class="text-xs text-[var(--text-secondary)] truncate">
+                                ${emp.nome_fantasia ? escaparHtml(emp.nome_fantasia) : 'Sem nome fantasia'}
+                            </p>
+                        </div>
+                    </div>
+
+                    ${emp.ativo
+                        ? `<span class="rn-pill-active shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold">
+                               <span class="w-1.5 h-1.5 rounded-full bg-current"></span>Ativa
+                           </span>`
+                        : `<span class="rn-pill-inactive shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold">
+                               <span class="w-1.5 h-1.5 rounded-full bg-current"></span>Inativa
+                           </span>`
+                    }
+                </div>
+
+                <!-- Metadata Chips Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-[var(--bg-input)] p-3.5 rounded-2xl">
+                    <div class="flex items-center gap-2 text-[var(--text-secondary)] truncate">
+                        <span class="material-symbols-outlined text-[16px] text-[var(--accent-primary)]">badge</span>
+                        <span class="font-mono-code truncate">${escaparHtml(emp.cnpj)}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-[var(--text-secondary)] truncate">
+                        <span class="material-symbols-outlined text-[16px] text-[var(--accent-primary)]">location_on</span>
+                        <span class="truncate">${localizacao}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-[var(--text-secondary)] truncate">
+                        <span class="material-symbols-outlined text-[16px] text-[var(--accent-primary)]">mail</span>
+                        <span class="truncate">${emp.email ? escaparHtml(emp.email) : '—'}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-[var(--text-secondary)] truncate">
+                        <span class="material-symbols-outlined text-[16px] text-[var(--accent-primary)]">call</span>
+                        <span class="truncate">${emp.telefone ? escaparHtml(emp.telefone) : '—'}</span>
+                    </div>
+                </div>
+
+                <!-- Card Footer Actions -->
+                <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
+                    <span class="text-[11px] font-mono-code text-[var(--text-muted)]">ID #${emp.id}</span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="abrirModalEditar(${emp.id})"
+                                class="rn-btn-soft inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold cursor-pointer">
+                            <span class="material-symbols-outlined text-[16px]">edit</span>
+                            Editar
+                        </button>
+                        <button onclick="excluirEmpresa(${emp.id})"
+                                title="Excluir empresa"
+                                class="inline-flex items-center justify-center w-8 h-8 rounded-xl text-[var(--text-secondary)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)] transition cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]">delete</span>
+                        </button>
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join('');
 }
 
 window.abrirModalCriar = function () {
@@ -81,7 +189,7 @@ window.abrirModalCriar = function () {
 };
 
 window.abrirModalEditar = function (id) {
-    const emp = empresasCache.find(e => e.id === id);
+    const emp = empresasCache.find((e) => e.id === id);
     if (!emp) return;
 
     document.getElementById('empresaId').value = emp.id;
@@ -144,7 +252,7 @@ async function salvarEmpresa(e) {
     if (response.status === 422) {
         const erroJson = await response.json();
         const mensagens = Object.values(erroJson.errors).flat();
-        boxErros.innerHTML = mensagens.map(msg => `<div>• ${msg}</div>`).join('');
+        boxErros.innerHTML = mensagens.map((msg) => `<div>• ${escaparHtml(msg)}</div>`).join('');
         boxErros.classList.remove('hidden');
         return;
     }
@@ -157,7 +265,7 @@ async function salvarEmpresa(e) {
 }
 
 window.excluirEmpresa = async function (id) {
-    const emp = empresasCache.find(e => e.id === id);
+    const emp = empresasCache.find((e) => e.id === id);
     if (!emp || !confirm(`Deseja realmente excluir "${emp.razao_social}"?`)) return;
 
     const response = await fetch(`${API_URL}/${id}`, {
