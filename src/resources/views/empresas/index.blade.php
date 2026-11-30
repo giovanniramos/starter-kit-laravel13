@@ -15,92 +15,69 @@
 @endsection
 
 @section('content')
-    <!-- React Native Hero Summary Banner (Cold Gradient Card) -->
-    <section class="rn-hero-banner p-6 sm:p-7 text-white mb-6 relative overflow-hidden">
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/15 backdrop-blur-md mb-3">
-                    <span class="material-symbols-outlined text-[15px]">bolt</span>
-                    Sincronizado com <code class="font-mono-code">/api/empresas</code>
-                </span>
-                <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Diretório Corporativo</h2>
-                <p class="text-xs sm:text-sm text-white/80 mt-1 max-w-lg">
-                    Gerencie empresas com experiência fluida inspirada em apps nativos. Alterne os temas frios no topo a qualquer momento.
-                </p>
-            </div>
-
-            <!-- Live KPI Pills -->
-            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 min-w-[260px]">
-                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3 text-center border border-white/15">
-                    <span class="block text-[11px] uppercase tracking-wider text-white/75">Total</span>
-                    <strong id="kpiTotal" class="text-xl sm:text-2xl font-bold">—</strong>
-                </div>
-                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3 text-center border border-white/15">
-                    <span class="block text-[11px] uppercase tracking-wider text-emerald-200">Ativas</span>
-                    <strong id="kpiAtivas" class="text-xl sm:text-2xl font-bold text-emerald-100">—</strong>
-                </div>
-                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3 text-center border border-white/15">
-                    <span class="block text-[11px] uppercase tracking-wider text-white/75">Inativas</span>
-                    <strong id="kpiInativas" class="text-xl sm:text-2xl font-bold text-white/90">—</strong>
-                </div>
-            </div>
+    <section class="mb-6 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+            <h2 class="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Empresas</h2>
+            <p class="mt-1 text-sm text-[var(--text-secondary)]">Consulte e gerencie os dados cadastrais das empresas.</p>
         </div>
-
-        <!-- Decorative blurred circles -->
-        <div class=" -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-2xl pointer-events-none absolute"></div>
-        <div class=" -left-10 -bottom-12 w-40 h-40 rounded-full bg-sky-300/15 blur-2xl pointer-events-none absolute"></div>
-    </section>
-
-    <!-- Search & Filter Bar (React Native SearchHeader) -->
-    <section class="rn-card p-3.5 sm:p-4 mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div class="relative flex-1">
-            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]">search</span>
-            <input type="text"
-                   id="campoBusca"
-                   placeholder="Buscar por razão social, nome fantasia, CNPJ ou cidade..."
-                   class="rn-input w-full pl-11 pr-4 py-3 text-sm">
-        </div>
-
-        <!-- Filter Chips -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" role="tablist" aria-label="Filtro de status">
-            <button type="button"
-                    data-filter-status="all"
-                    aria-pressed="true"
-                    class="rn-theme-chip px-3.5 py-2 text-xs font-medium cursor-pointer whitespace-nowrap">
-                Todas
-            </button>
-            <button type="button"
-                    data-filter-status="active"
-                    aria-pressed="false"
-                    class="rn-theme-chip px-3.5 py-2 text-xs font-medium cursor-pointer whitespace-nowrap">
-                Ativas
-            </button>
-            <button type="button"
-                    data-filter-status="inactive"
-                    aria-pressed="false"
-                    class="rn-theme-chip px-3.5 py-2 text-xs font-medium cursor-pointer whitespace-nowrap">
-                Inativas
-            </button>
+        <div class="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+            <span class="material-symbols-outlined text-base">sync</span>
+            <span>Dados atualizados pela API</span>
         </div>
     </section>
 
-    <!-- React Native FlatList Style Card Grid -->
-    <section aria-live="polite">
-        <div id="listaEmpresas" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Skeleton Loading Cards -->
-            @for ($i = 0; $i < 4; $i++)
-                <div class="rn-card p-5 animate-pulse">
-                    <div class="flex items-center gap-3.5 mb-4">
-                        <div class="w-12 h-12 rounded-2xl bg-[var(--bg-input)]"></div>
-                        <div class="flex-1 space-y-2">
-                            <div class="h-4 bg-[var(--bg-input)] rounded w-3/4"></div>
-                            <div class="h-3 bg-[var(--bg-input)] rounded w-1/2"></div>
-                        </div>
-                    </div>
-                    <div class="h-3 bg-[var(--bg-input)] rounded w-full mb-2"></div>
-                    <div class="h-3 bg-[var(--bg-input)] rounded w-2/3"></div>
-                </div>
-            @endfor
+    <section class="rn-card overflow-hidden" aria-label="Listagem de empresas">
+        <div class="border-b border-[var(--border-subtle)] px-4 sm:px-6">
+            <div class="flex gap-5 overflow-x-auto" role="tablist" aria-label="Filtro de status">
+                <button type="button" data-filter-status="all" aria-pressed="true" class="company-tab" role="tab">
+                    Todas <span id="kpiTotal" class="company-tab-count">0</span>
+                </button>
+                <button type="button" data-filter-status="active" aria-pressed="false" class="company-tab" role="tab">
+                    Ativas <span id="kpiAtivas" class="company-tab-count">0</span>
+                </button>
+                <button type="button" data-filter-status="inactive" aria-pressed="false" class="company-tab" role="tab">
+                    Inativas <span id="kpiInativas" class="company-tab-count">0</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-3 border-b border-[var(--border-subtle)] p-4 sm:flex-row sm:items-center sm:px-6">
+            <label class="relative block min-w-0 flex-1">
+                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-[var(--text-muted)]">search</span>
+                <input type="search" id="campoBusca" placeholder="Buscar por empresa, CNPJ ou cidade..." aria-label="Buscar empresas"
+                       class="rn-input w-full py-2.5 pl-11 pr-4 text-sm">
+            </label>
+            <span class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-secondary)]">
+                <span class="material-symbols-outlined text-base">filter_list</span>
+                Cadastro de empresas
+            </span>
+        </div>
+
+        <div class="overflow-x-auto" aria-live="polite">
+            <table class="w-full min-w-[900px] text-left text-sm">
+                <thead class="bg-[var(--bg-input)]/70 text-[11px] uppercase tracking-wide text-[var(--text-secondary)]">
+                    <tr>
+                        <th scope="col" class="px-6 py-3.5 font-semibold">Empresa</th>
+                        <th scope="col" class="px-4 py-3.5 font-semibold">CNPJ</th>
+                        <th scope="col" class="px-4 py-3.5 font-semibold">Localização</th>
+                        <th scope="col" class="px-4 py-3.5 font-semibold">Contato</th>
+                        <th scope="col" class="px-4 py-3.5 font-semibold">Situação</th>
+                        <th scope="col" class="px-6 py-3.5 text-right font-semibold">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="listaEmpresas" class="divide-y divide-[var(--border-subtle)]">
+                    @for ($i = 0; $i < 5; $i++)
+                        <tr class="animate-pulse">
+                            <td class="px-6 py-5"><div class="h-4 w-48 rounded bg-[var(--bg-input)]"></div></td>
+                            <td class="px-4 py-5"><div class="h-4 w-36 rounded bg-[var(--bg-input)]"></div></td>
+                            <td class="px-4 py-5"><div class="h-4 w-28 rounded bg-[var(--bg-input)]"></div></td>
+                            <td class="px-4 py-5"><div class="h-4 w-36 rounded bg-[var(--bg-input)]"></div></td>
+                            <td class="px-4 py-5"><div class="h-6 w-16 rounded-full bg-[var(--bg-input)]"></div></td>
+                            <td class="px-6 py-5"></td>
+                        </tr>
+                    @endfor
+                </tbody>
+            </table>
         </div>
     </section>
 @endsection

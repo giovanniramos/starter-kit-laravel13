@@ -49,16 +49,12 @@ function escaparHtml(valor) {
 
 function atualizarKPIs(lista) {
     const total = lista.length;
-    const ativas = lista.filter((e) => Boolean(e.ativo)).length;
+    const ativas = lista.filter((empresa) => Boolean(empresa.ativo)).length;
     const inativas = total - ativas;
 
-    const elTotal = document.getElementById('kpiTotal');
-    const elAtivas = document.getElementById('kpiAtivas');
-    const elInativas = document.getElementById('kpiInativas');
-
-    if (elTotal) elTotal.textContent = total;
-    if (elAtivas) elAtivas.textContent = ativas;
-    if (elInativas) elInativas.textContent = inativas;
+    document.getElementById('kpiTotal').textContent = total;
+    document.getElementById('kpiAtivas').textContent = ativas;
+    document.getElementById('kpiInativas').textContent = inativas;
 }
 
 async function carregarEmpresas(search = '') {
@@ -75,14 +71,16 @@ async function carregarEmpresas(search = '') {
     } catch {
         if (container) {
             container.innerHTML = `
-                <div class="rn-card col-span-full p-10 text-center">
-                    <span class="material-symbols-outlined text-4xl text-[var(--danger-text)] mb-2">cloud_off</span>
-                    <p class="text-sm font-semibold text-[var(--danger-text)]">Não foi possível consultar a API REST.</p>
-                </div>`;
+                <tr>
+                    <td colspan="6" class="px-6 py-14 text-center">
+                        <span class="material-symbols-outlined text-4xl text-[var(--danger-text)]">cloud_off</span>
+                        <p class="mt-2 text-sm font-semibold text-[var(--danger-text)]">Não foi possível consultar a API.</p>
+                        <p class="mt-1 text-xs text-[var(--text-secondary)]">Tente novamente em instantes.</p>
+                    </td>
+                </tr>`;
         }
     }
 }
-
 function renderizarLista() {
     const container = document.getElementById('listaEmpresas');
     if (!container) return;
@@ -95,89 +93,61 @@ function renderizarLista() {
 
     if (filtradas.length === 0) {
         container.innerHTML = `
-            <div class="rn-card col-span-full p-12 text-center">
-                <div class="w-14 h-14 rounded-2xl rn-btn-soft mx-auto flex items-center justify-center mb-3">
-                    <span class="material-symbols-outlined text-3xl">domain_disabled</span>
-                </div>
-                <h3 class="text-base font-bold text-[var(--text-primary)]">Nenhuma empresa encontrada</h3>
-                <p class="text-xs text-[var(--text-secondary)] mt-1">Tente ajustar o termo de busca ou cadastre uma nova empresa.</p>
-            </div>`;
+            <tr>
+                <td colspan="6" class="px-6 py-14 text-center">
+                    <span class="material-symbols-outlined text-4xl text-[var(--text-muted)]">domain_disabled</span>
+                    <p class="mt-2 text-sm font-semibold text-[var(--text-primary)]">Nenhuma empresa encontrada</p>
+                    <p class="mt-1 text-xs text-[var(--text-secondary)]">Tente ajustar a busca ou o filtro selecionado.</p>
+                </td>
+            </tr>`;
         return;
     }
 
     container.innerHTML = filtradas.map((emp) => {
-        const iniciais = obterIniciais(emp.nome_fantasia || emp.razao_social);
-        const localizacao = emp.cidade ? `${escaparHtml(emp.cidade)}${emp.uf ? '/' + escaparHtml(emp.uf) : ''}` : 'Local não informado';
+        const nome = emp.nome_fantasia || emp.razao_social;
+        const iniciais = obterIniciais(nome);
+        const localizacao = emp.cidade
+            ? `${escaparHtml(emp.cidade)}${emp.uf ? `/${escaparHtml(emp.uf)}` : ''}`
+            : 'Não informada';
+        const status = emp.ativo
+            ? '<span class="rn-pill-active inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>Ativa</span>'
+            : '<span class="rn-pill-inactive inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>Inativa</span>';
 
         return `
-            <article class="rn-card rn-card-interactive p-5 flex flex-col justify-between gap-4">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <div class="w-12 h-12 rounded-2xl shrink-0 flex items-center justify-center font-bold text-sm text-white shadow-sm"
-                             style="background: var(--accent-gradient);">
-                            ${escaparHtml(iniciais)}
-                        </div>
+            <tr class="transition-colors hover:bg-[var(--bg-card-hover)]">
+                <td class="px-6 py-4">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent-primary)]">${escaparHtml(iniciais)}</div>
                         <div class="min-w-0">
-                            <h3 class="text-base font-bold text-[var(--text-primary)] truncate" title="${escaparHtml(emp.razao_social)}">
-                                ${escaparHtml(emp.razao_social)}
-                            </h3>
-                            <p class="text-xs text-[var(--text-secondary)] truncate">
-                                ${emp.nome_fantasia ? escaparHtml(emp.nome_fantasia) : 'Sem nome fantasia'}
-                            </p>
+                            <p class="max-w-[260px] truncate font-semibold text-[var(--text-primary)]" title="${escaparHtml(emp.razao_social)}">${escaparHtml(emp.razao_social)}</p>
+                            <p class="max-w-[260px] truncate text-xs text-[var(--text-secondary)]">${emp.nome_fantasia ? escaparHtml(emp.nome_fantasia) : 'Sem nome fantasia'}</p>
                         </div>
                     </div>
-
-                    ${emp.ativo
-                        ? `<span class="rn-pill-active shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold">
-                               <span class="w-1.5 h-1.5 rounded-full bg-current"></span>Ativa
-                           </span>`
-                        : `<span class="rn-pill-inactive shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold">
-                               <span class="w-1.5 h-1.5 rounded-full bg-current"></span>Inativa
-                           </span>`
-                    }
-                </div>
-
-                <!-- Metadata Chips Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-[var(--bg-input)] p-3.5 rounded-2xl">
-                    <div class="flex items-center gap-2 text-[var(--text-secondary)] truncate">
-                        <span class="material-symbols-outlined text-[16px] text-[var(--accent-primary)]">badge</span>
-                        <span class="font-mono-code truncate">${escaparHtml(emp.cnpj)}</span>
+                </td>
+                <td class="whitespace-nowrap px-4 py-4 font-mono-code text-xs text-[var(--text-secondary)]">${escaparHtml(emp.cnpj)}</td>
+                <td class="whitespace-nowrap px-4 py-4 text-[var(--text-secondary)]">${localizacao}</td>
+                <td class="px-4 py-4">
+                    <div class="max-w-[220px]">
+                        <p class="truncate text-xs text-[var(--text-primary)]" title="${escaparHtml(emp.email || '')}">${emp.email ? escaparHtml(emp.email) : 'E-mail não informado'}</p>
+                        <p class="mt-1 truncate text-xs text-[var(--text-secondary)]">${emp.telefone ? escaparHtml(emp.telefone) : 'Telefone não informado'}</p>
                     </div>
-                    <div class="flex items-center gap-2 text-[var(--text-secondary)] truncate">
-                        <span class="material-symbols-outlined text-[16px] text-[var(--accent-primary)]">location_on</span>
-                        <span class="truncate">${localizacao}</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-[var(--text-secondary)] truncate">
-                        <span class="material-symbols-outlined text-[16px] text-[var(--accent-primary)]">mail</span>
-                        <span class="truncate">${emp.email ? escaparHtml(emp.email) : '—'}</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-[var(--text-secondary)] truncate">
-                        <span class="material-symbols-outlined text-[16px] text-[var(--accent-primary)]">call</span>
-                        <span class="truncate">${emp.telefone ? escaparHtml(emp.telefone) : '—'}</span>
-                    </div>
-                </div>
-
-                <!-- Card Footer Actions -->
-                <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
-                    <span class="text-[11px] font-mono-code text-[var(--text-muted)]">ID #${emp.id}</span>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="abrirModalEditar(${emp.id})"
-                                class="rn-btn-soft inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold cursor-pointer">
-                            <span class="material-symbols-outlined text-[16px]">edit</span>
-                            Editar
+                </td>
+                <td class="whitespace-nowrap px-4 py-4">${status}</td>
+                <td class="whitespace-nowrap px-6 py-4">
+                    <div class="flex justify-end gap-1.5">
+                        <button type="button" onclick="abrirModalEditar(${Number(emp.id)})" aria-label="Editar ${escaparHtml(emp.razao_social)}" title="Editar empresa"
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent-primary)]">
+                            <span class="material-symbols-outlined text-[19px]">edit</span>
                         </button>
-                        <button onclick="excluirEmpresa(${emp.id})"
-                                title="Excluir empresa"
-                                class="inline-flex items-center justify-center w-8 h-8 rounded-xl text-[var(--text-secondary)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)] transition cursor-pointer">
-                            <span class="material-symbols-outlined text-[18px]">delete</span>
+                        <button type="button" onclick="excluirEmpresa(${Number(emp.id)})" aria-label="Excluir ${escaparHtml(emp.razao_social)}" title="Excluir empresa"
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)]">
+                            <span class="material-symbols-outlined text-[19px]">delete</span>
                         </button>
                     </div>
-                </div>
-            </article>
-        `;
+                </td>
+            </tr>`;
     }).join('');
 }
-
 window.abrirModalCriar = function () {
     document.getElementById('formEmpresa').reset();
     document.getElementById('empresaId').value = '';

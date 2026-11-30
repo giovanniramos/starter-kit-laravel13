@@ -40,7 +40,7 @@
     @include('layouts.partials.topbar')
 
     <!-- Main Mobile/Super-App Container -->
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-12">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-12">
         @yield('content')
     </main>
 
