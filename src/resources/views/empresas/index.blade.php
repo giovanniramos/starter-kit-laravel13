@@ -126,7 +126,14 @@
                                class="rn-input w-full px-4 py-2.5 text-sm">
                     </div>
                     <div>
-                        <label for="cnpj" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">CNPJ *</label>
+                        <div class="mb-1.5 flex items-center justify-between gap-2">
+                            <label for="cnpj" class="text-xs font-semibold text-[var(--text-secondary)]">CNPJ *</label>
+                            <button type="button" id="btnConsultarCnpj" onclick="consultarCnpj()"
+                                    class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] transition hover:opacity-75">
+                                <span class="material-symbols-outlined text-[16px]">search</span>
+                                Consultar CNPJ
+                            </button>
+                        </div>
                         <input type="text" id="cnpj" placeholder="00.000.000/0001-00" required
                                class="rn-input font-mono-code w-full px-4 py-2.5 text-sm">
                     </div>

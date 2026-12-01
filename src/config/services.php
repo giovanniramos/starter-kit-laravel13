@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'brasilapi' => [
+        'base_url' => env('BRASILAPI_URL', 'https://brasilapi.com.br/api'),
+    ],
+
 ];

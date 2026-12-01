@@ -1,9 +1,9 @@
 const THEME_STORAGE_KEY = 'pi_app_theme';
-const AVAILABLE_THEMES = ['nordic-frost', 'midnight-cyber', 'arctic-mint'];
+const AVAILABLE_THEMES = ['arctic-mint', 'nordic-frost', 'midnight-cyber'];
 
 export function initThemeEngine() {
     const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-    const initialTheme = AVAILABLE_THEMES.includes(savedTheme) ? savedTheme : 'nordic-frost';
+    const initialTheme = AVAILABLE_THEMES.includes(savedTheme) ? savedTheme : 'arctic-mint';
     applyTheme(initialTheme);
 
     document.addEventListener('DOMContentLoaded', () => {

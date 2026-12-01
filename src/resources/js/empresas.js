@@ -148,6 +148,67 @@ function renderizarLista() {
             </tr>`;
     }).join('');
 }
+window.consultarCnpj = async function () {
+    const campoCnpj = document.getElementById('cnpj');
+    const boxErros = document.getElementById('errosValidacao');
+    const botao = document.getElementById('btnConsultarCnpj');
+    const cnpj = campoCnpj.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+    boxErros.classList.add('hidden');
+
+    if (!/^[A-Z0-9]{12}\d{2}$/.test(cnpj)) {
+        boxErros.innerHTML = '<div>Informe um CNPJ com 14 caracteres alfanum\u00e9ricos e dois n\u00fameros finais.</div>';
+        boxErros.classList.remove('hidden');
+        campoCnpj.focus();
+        return;
+    }
+
+    const conteudoOriginal = botao.innerHTML;
+    botao.disabled = true;
+    botao.innerHTML = '<span class="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>Consultando...';
+
+    try {
+        const response = await fetch(`/api/cnpj/${encodeURIComponent(cnpj)}`, {
+            headers: { Accept: 'application/json' },
+        });
+        const json = await response.json();
+
+        if (!response.ok) {
+            const mensagem = response.status === 404
+                ? 'CNPJ n\u00e3o encontrado na base consultada.'
+                : response.status === 503
+                    ? 'A consulta est\u00e1 temporariamente indispon\u00edvel. Tente novamente em instantes.'
+                    : json.message || 'N\u00e3o foi poss\u00edvel consultar este CNPJ.';
+            throw new Error(mensagem);
+        }
+
+        const dados = json.data || {};
+        const campos = {
+            razao_social: 'razao_social',
+            nome_fantasia: 'nome_fantasia',
+            email: 'email',
+            telefone: 'telefone',
+            cidade: 'cidade',
+            uf: 'uf',
+        };
+
+        Object.entries(campos).forEach(([id, propriedade]) => {
+            const valor = dados[propriedade];
+            if (valor !== null && valor !== undefined && String(valor).trim() !== '') {
+                document.getElementById(id).value = valor;
+            }
+        });
+
+        mostrarSnackbar('Dados encontrados. Revise antes de salvar.');
+    } catch (erro) {
+        boxErros.innerHTML = `<div>${escaparHtml(erro.message || 'Falha ao consultar CNPJ.')}</div>`;
+        boxErros.classList.remove('hidden');
+    } finally {
+        botao.disabled = false;
+        botao.innerHTML = conteudoOriginal;
+    }
+};
+
 window.abrirModalCriar = function () {
     document.getElementById('formEmpresa').reset();
     document.getElementById('empresaId').value = '';
