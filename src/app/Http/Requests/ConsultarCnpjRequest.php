@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests;
 
+use App\Rules\CnpjRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ConsultarCnpjRequest extends FormRequest
@@ -13,25 +16,28 @@ class ConsultarCnpjRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $cnpj = (string) $this->route('cnpj');
-
         $this->merge([
-            'cnpj' => preg_replace('/[.\/-]/', '', $cnpj),
+            'cnpj' => CnpjRule::sanitize((string) $this->route('cnpj')),
         ]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
-            'cnpj' => ['required', 'string', 'regex:/^[A-Z0-9]{12}[0-9]{2}$/i'],
+            'cnpj' => ['required', 'string', new CnpjRule()],
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
             'cnpj.required' => 'Informe um CNPJ para realizar a consulta.',
-            'cnpj.regex' => 'O CNPJ deve conter 14 caracteres alfanuméricos e terminar com dois números.',
         ];
     }
 }

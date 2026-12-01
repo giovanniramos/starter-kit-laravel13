@@ -1,7 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +23,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Http::macro('brasilApi', function (): PendingRequest {
+            return Http::baseUrl(rtrim((string) config('services.brasilapi.base_url'), '/'))
+                ->acceptJson()
+                ->connectTimeout((int) config('services.brasilapi.connect_timeout', 2))
+                ->timeout((int) config('services.brasilapi.timeout', 5));
+        });
     }
 }

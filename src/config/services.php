@@ -37,6 +37,9 @@ return [
 
     'brasilapi' => [
         'base_url' => env('BRASILAPI_URL', 'https://brasilapi.com.br/api'),
+        'connect_timeout' => (int) env('BRASILAPI_CONNECT_TIMEOUT', 2),
+        'timeout' => (int) env('BRASILAPI_TIMEOUT', 5),
+        'cache_ttl' => (int) env('BRASILAPI_CACHE_TTL', 3600),
     ],
 
 ];

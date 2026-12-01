@@ -1,46 +1,43 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
-use Illuminate\Http\Client\RequestException;
+use App\Data\BrasilApi\CnpjData;
+use App\Rules\CnpjRule;
+use App\Services\Integrations\BaseExternalApiService;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 
-class BrasilApiService
+class BrasilApiService extends BaseExternalApiService
 {
-    /**
-     * @return array{razao_social: string, nome_fantasia: ?string, cnpj: string, email: ?string, telefone: ?string, cidade: ?string, uf: ?string}|null
-     *
-     * @throws RequestException
-     */
-    public function consultarCnpj(string $cnpj): ?array
+    public function consultarCnpj(string $cnpj): CnpjData
     {
-        $url = rtrim((string) config('services.brasilapi.base_url'), '/').'/cnpj/v1/'.$cnpj;
+        $sanitizedCnpj = CnpjRule::sanitize($cnpj);
 
-        $response = Http::acceptJson()
-            ->connectTimeout(2)
-            ->timeout(5)
-            ->get($url);
+        $payload = $this->getCachedJson(
+            cacheKey: "brasilapi:cnpj:{$sanitizedCnpj}",
+            ttlSeconds: (int) config('services.brasilapi.cache_ttl', 3600),
+            uri: "/cnpj/v1/{$sanitizedCnpj}",
+            notFoundMessage: 'CNPJ não encontrado na base consultada.',
+            invalidInputMessage: 'O CNPJ informado é inválido.',
+            unavailableMessage: 'A consulta de CNPJ está temporariamente indisponível. Tente novamente em instantes.',
+        );
 
-        if ($response->notFound()) {
-            return null;
-        }
+        return CnpjData::fromBrasilApi($payload, $sanitizedCnpj);
+    }
 
-        $response->throw();
+    protected function serviceName(): string
+    {
+        return 'brasilapi';
+    }
 
-        $dados = $response->json();
+    protected function client(): PendingRequest
+    {
+        /** @var PendingRequest $client */
+        $client = Http::brasilApi();
 
-        if (! is_array($dados)) {
-            throw new RequestException($response, 'A BrasilAPI retornou uma resposta inválida.');
-        }
-
-        return [
-            'razao_social' => (string) ($dados['razao_social'] ?? ''),
-            'nome_fantasia' => ($dados['nome_fantasia'] ?? null) ?: null,
-            'cnpj' => (string) ($dados['cnpj'] ?? $cnpj),
-            'email' => ($dados['email'] ?? null) ?: null,
-            'telefone' => ($dados['ddd_telefone_1'] ?? null) ?: (($dados['ddd_telefone_2'] ?? null) ?: null),
-            'cidade' => ($dados['municipio'] ?? null) ?: null,
-            'uf' => ($dados['uf'] ?? null) ?: null,
-        ];
+        return $client;
     }
 }
