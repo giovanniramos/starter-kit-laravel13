@@ -10,7 +10,7 @@ class Empresa extends Model
     use HasFactory;
 
     protected $fillable = [
-    'razao_social',
+        'razao_social',
         'nome_fantasia',
         'cnpj',
         'email',

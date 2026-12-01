@@ -15,6 +15,10 @@ class EmpresaRequest extends FormRequest
         return true;
     }
 
+    /**
+     * Normaliza o CNPJ para o formato canônico com máscara e a UF em maiúsculas antes da validação,
+     * garantindo que Rule::unique detecte duplicidades independente de a entrada vir com ou sem máscara.
+     */
     protected function prepareForValidation(): void
     {
         if ($this->filled('cnpj')) {

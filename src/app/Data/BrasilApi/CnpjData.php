@@ -22,6 +22,11 @@ final readonly class CnpjData implements Arrayable
     ) {}
 
     /**
+     * Mapeia o payload bruto de /cnpj/v1 da BrasilAPI para um DTO tipado.
+     *
+     * Usa ddd_telefone_2 como fallback quando ddd_telefone_1 está vazio e converte
+     * strings vazias retornadas pela API externa para null.
+     *
      * @param  array<string, mixed>  $payload
      */
     public static function fromBrasilApi(array $payload, string $fallbackCnpj): self

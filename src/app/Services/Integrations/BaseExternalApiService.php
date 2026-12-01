@@ -17,7 +17,10 @@ abstract class BaseExternalApiService
     abstract protected function client(): PendingRequest;
 
     /**
-     * Execute a GET request against the external API and normalize error handling.
+     * Executa uma requisição GET na API externa e padroniza o tratamento de falhas.
+     *
+     * Mapeia HTTP 400 para 422, 404 para 404 e falhas de rede/5xx/JSON inválido para 503
+     * via ExternalApiException, evitando blocos try/catch repetitivos nos controllers.
      *
      * @param  array<string, mixed>  $query
      * @return array<string, mixed>
@@ -59,7 +62,10 @@ abstract class BaseExternalApiService
     }
 
     /**
-     * Execute a cached GET request. Errors are never cached because exceptions abort storage.
+     * Executa uma requisição GET com cache para evitar chamadas repetidas à API externa.
+     *
+     * Falhas lançam ExternalApiException dentro da closure, garantindo que respostas
+     * 404/422/503 nunca sejam cacheadas. Informe $ttlSeconds <= 0 para desativar o cache.
      *
      * @param  array<string, mixed>  $query
      * @return array<string, mixed>

@@ -9,6 +9,10 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 final class CnpjRule implements ValidationRule
 {
+    /**
+     * Aceita tanto o CNPJ numérico legado quanto o novo padrão alfanumérico da Receita Federal
+     * (12 caracteres alfanuméricos seguidos por 2 dígitos verificadores numéricos).
+     */
     public const string PATTERN = '/^[A-Z0-9]{12}[0-9]{2}$/';
 
     public static function sanitize(?string $value): string
@@ -21,6 +25,12 @@ final class CnpjRule implements ValidationRule
         return preg_match(self::PATTERN, self::sanitize($value)) === 1;
     }
 
+    /**
+     * Formata um CNPJ válido para o padrão canônico XX.XXX.XXX/XXXX-XX.
+     *
+     * Preserva entradas inválidas (apenas com trim) para que a validação do FormRequest
+     * rejeite o payload com erro HTTP 422 claro em vez de alterar silenciosamente o dado.
+     */
     public static function format(?string $value): string
     {
         $sanitized = self::sanitize($value);

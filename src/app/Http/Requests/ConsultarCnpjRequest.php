@@ -14,6 +14,14 @@ class ConsultarCnpjRequest extends FormRequest
         return true;
     }
 
+    /**
+     * Injeta o parâmetro de rota sanitizado no bag de validação para que CNPJs malformados
+     * sigam o fluxo padrão de FormRequest e retornem HTTP 422 de forma consistente.
+     */
+    /**
+     * Injeta o parâmetro de rota sanitizado no bag de validação para que CNPJs malformados
+     * sigam o fluxo padrão de FormRequest e retornem HTTP 422 de forma consistente.
+     */
     protected function prepareForValidation(): void
     {
         $this->merge([

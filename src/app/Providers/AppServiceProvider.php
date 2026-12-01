@@ -19,7 +19,8 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap any application services.
+     * Registra macros reutilizáveis de cliente HTTP para integrações externas,
+     * centralizando URL base, headers JSON e timeouts em um único ponto.
      */
     public function boot(): void
     {
