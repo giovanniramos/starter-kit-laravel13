@@ -5,7 +5,7 @@ declare(strict_types=1);
 use PhpCsFixer\Config;
 use PhpCsFixer\Finder;
 
-return (new Config())
+return new Config()
     ->setRiskyAllowed(false)
     ->setRules([
         '@PER-CS' => true,
@@ -17,13 +17,18 @@ return (new Config())
         ],
     ])
     ->setFinder(
-        (new Finder())
+        new Finder()
             ->in(__DIR__)
             ->exclude([
                 'bootstrap/cache',
                 'node_modules',
                 'storage',
             ])
-            ->notName('*.blade.php')
+            ->notName([
+                '*.blade.php',
+                '_ide_helper.php',
+                '_ide_helper_models.php',
+                '.phpstorm.meta.php',
+            ])
     )
 ;

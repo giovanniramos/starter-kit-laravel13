@@ -1,4 +1,4 @@
-.PHONY: up down build logs shell create-laravel artisan migrate seed fresh model controller request resource composer npm test
+.PHONY: up down build logs shell create-laravel artisan migrate seed fresh docs model controller request resource composer npm test lint fix check
 
 up:
 	docker compose up -d
@@ -23,12 +23,19 @@ artisan:
 
 migrate:
 	docker compose exec app php artisan migrate
+	docker compose exec app php artisan ide-helper:models -W --reset
 
 seed:
 	docker compose exec app php artisan migrate --seed
+	docker compose exec app php artisan ide-helper:models -W --reset
 
 fresh:
 	docker compose exec app php artisan migrate:fresh --seed
+	docker compose exec app php artisan ide-helper:models -W --reset
+
+docs:
+	docker compose exec app php artisan ide-helper:generate
+	docker compose exec app php artisan ide-helper:models -W --reset
 
 model:
 	docker compose exec app php artisan make:model $(filter-out $@,$(MAKECMDGOALS)) -mfs
@@ -50,6 +57,14 @@ npm:
 
 test:
 	docker compose exec app php artisan test
+
+lint:
+	docker compose exec app composer lint
+
+fix:
+	docker compose exec app composer fix
+
+check: lint test
 
 %:
 	@:
