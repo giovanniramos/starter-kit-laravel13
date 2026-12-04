@@ -59,6 +59,17 @@
     networks:
       - app_network
 
+  node:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./src:/app
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    networks:
+      - app_network
+
 networks:
   app_network:
     driver: bridge
